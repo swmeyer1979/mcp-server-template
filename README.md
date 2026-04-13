@@ -2,6 +2,30 @@
 
 Minimal TypeScript scaffold for building [Model Context Protocol](https://modelcontextprotocol.io) servers. Clone, rename, replace the example tool — ship your own MCP server in under an hour.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Client["MCP Client<br/>(Claude Desktop / Cursor /<br/>custom agent)"]
+    Transport["stdio transport<br/>(JSON-RPC over stdin/stdout)"]
+    Server["MCP Server<br/>(this template)"]
+    Tools["Tools<br/>e.g. echo"]
+    Resources["Resources<br/>e.g. template://readme"]
+    Prompts["Prompts<br/>e.g. describe_template"]
+    Your["Your logic<br/>(replace the example)"]
+
+    Client <-->|MCP messages| Transport
+    Transport <--> Server
+    Server --> Tools
+    Server --> Resources
+    Server --> Prompts
+    Tools --> Your
+    Resources --> Your
+    Prompts --> Your
+```
+
+The template wires up the three MCP message types (tools, resources, prompts) behind a `stdio` transport so you can verify every surface area works end-to-end before replacing the example with your own logic.
+
 ## Why
 
 Every new MCP server ends up re-solving the same boilerplate: transport wiring, handler registration, schema validation, stdio logging, Claude Desktop config. This template is the minimum viable MCP server that (a) actually runs, (b) exposes one tool, one resource, and one prompt so you can verify all three message types end-to-end, and (c) gets out of your way.
@@ -34,7 +58,7 @@ Restart Claude Desktop. You should see a new `echo` tool, a `template://readme` 
 
 ## What's in the box
 
-```
+```text
 src/index.ts      # the whole server — ~130 lines, fully commented
 tsconfig.json     # strict TS, ES2022, NodeNext modules
 package.json      # @modelcontextprotocol/sdk + zod, node >=22
@@ -66,13 +90,13 @@ One file. Read it, delete the example tool, add your own.
 
 ## Stack
 
-| | |
-|---|---|
-| Language | TypeScript 5.6+ |
-| Runtime | Node 22+ |
-| SDK | `@modelcontextprotocol/sdk` |
-| Validation | `zod` |
-| Transport | stdio |
+| Layer      | Choice                       |
+| ---------- | ---------------------------- |
+| Language   | TypeScript 5.6+              |
+| Runtime    | Node 22+                     |
+| SDK        | `@modelcontextprotocol/sdk`  |
+| Validation | `zod`                        |
+| Transport  | stdio                        |
 
 ## Status
 
